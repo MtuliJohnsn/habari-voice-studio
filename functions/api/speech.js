@@ -1,6 +1,5 @@
 export async function onRequestPost({request,env}) {
   const fail=(message,status)=>Response.json({error:message},{status});
-  if (!env.HABARI_ENGINE_TOKEN || request.headers.get("Authorization") !== "Bearer "+env.HABARI_ENGINE_TOKEN) return fail("Engine token required",401);
   if (!env.AI) return fail("AI binding not configured",503);
   if (Number(request.headers.get("Content-Length"))>16000) return fail("Request too large",413);
   let body;
