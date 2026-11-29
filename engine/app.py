@@ -1,4 +1,8 @@
 import io
+import os
+import secrets
+from fastapi import Header
+from fastapi.middleware.cors import CORSMiddleware
 import threading
 import numpy as np
 import soundfile as sf
@@ -7,6 +11,8 @@ from pydantic import BaseModel, Field
 from kokoro import KPipeline
 
 app = FastAPI(title="Habari local speech engine")
+origins = [s.strip() for s in os.getenv("HABARI_ORIGINS", "").split(",") if s.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=origins, allow_methods=["GET","POST"], allow_headers=["Content-Type","Authorization"])
 lock = threading.Lock()
 pipeline = None
 RATE = 24000
@@ -21,7 +27,10 @@ def health():
     return {"status": "ok", "max_seconds": 3600, "languages": ["en-US"]}
 
 @app.post("/speech")
-def speech(request: SpeechRequest):
+def speech(request: SpeechRequest, authorization: str = Header(default="")):
+    token = os.getenv("HABARI_ENGINE_TOKEN", "")
+    if not token or not secrets.compare_digest(authorization, "Bearer " + token):
+        raise HTTPException(401, "Engine authorization required")
     global pipeline
     if request.voice not in {"af_heart", "am_michael"}:
         raise HTTPException(400, "Unsupported voice")
