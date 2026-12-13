@@ -6,7 +6,8 @@ export async function onRequestPost({request,env}) {
   try { const raw=await request.text(); if(raw.length>16000)return fail("Request too large",413); body=JSON.parse(raw); } catch {return fail("Invalid JSON",400);}
   const {text,voice}=body||{};
   if(typeof text!=="string"||!text.trim()||text.length>2000)return fail("Use 1–2000 characters per request",400);
-  const speaker={af_heart:"asteria",am_michael:"orion"}[voice];
+  const speakers={af_heart:"asteria",am_michael:"orion",luna:"luna",stella:"stella",athena:"athena",hera:"hera",arcas:"arcas",perseus:"perseus",angus:"angus",orpheus:"orpheus",helios:"helios",zeus:"zeus"};
+  const speaker=Object.hasOwn(speakers,voice)?speakers[voice]:null;
   if(!speaker)return fail("Unsupported voice",400);
   try {
     const result=await env.AI.run("@cf/deepgram/aura-1",{text,speaker,encoding:"linear16",container:"wav",sample_rate:24000},{returnRawResponse:true});
