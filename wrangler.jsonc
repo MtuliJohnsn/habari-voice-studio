@@ -14,5 +14,10 @@
   },
   "build": {
     "command": "npm run build"
+  },
+  "previews": {
+    "ai": {
+      "binding": "AI"
+    }
   }
 }
